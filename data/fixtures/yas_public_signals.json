@@ -1,0 +1,12 @@
+[
+  {"source":"reddit","source_type":"reddit","text":"Leaving Etihad Arena tonight was rough — taxi queue barely moved for 40 minutes.","location_hint":"Etihad Arena / Yas Island"},
+  {"source":"youtube","source_type":"youtube","text":"Great concert but getting out of Yas Island after the show was chaos. Uber prices and wait times were crazy.","location_hint":"Yas Island"},
+  {"source":"apify_x","source_type":"apify_social","text":"Anyone else stuck near Etihad Arena? Taxi pickup zone is overloaded.","location_hint":"Etihad Arena"},
+  {"source":"reddit","source_type":"reddit","text":"We stayed at Corniche and it took almost an hour to get back after the Yas event.","location_hint":"Yas Island to Corniche"},
+  {"source":"youtube","source_type":"youtube","text":"Family loved the show but kids were exhausted waiting outside for transport.","location_hint":"Etihad Arena"},
+  {"source":"apify_instagram","source_type":"apify_social","text":"Post-event traffic around Yas is not visitor friendly tonight.","location_hint":"Yas Island"},
+  {"source":"reddit","source_type":"reddit","text":"Is there a better pickup point after Etihad Arena events? First-time visitor and very confused.","location_hint":"Etihad Arena"},
+  {"source":"apify_reviews","source_type":"apify_social","text":"Venue was amazing, exit guidance and taxis need improvement.","location_hint":"Yas Island"},
+  {"source":"youtube","source_type":"youtube","text":"Abu Dhabi trip was good, only pain point was transport after Yas Island concert.","location_hint":"Yas Island"},
+  {"source":"reddit","source_type":"reddit","text":"Hotels should warn guests about traffic after big Yas events.","location_hint":"Yas Island hotels"}
+]

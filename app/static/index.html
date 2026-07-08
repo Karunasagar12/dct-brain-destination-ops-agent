@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>DCT Brain Destination Operations Agent</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <main class="shell">
+    <section class="hero">
+      <div>
+        <p class="eyebrow">DCT Brain · Destination Operations Agent</p>
+        <h1>Detect visitor friction, verify it, draft governed actions, and write the lesson back.</h1>
+        <p class="sub">Public visitor chatter is treated as unverified until corroborated by operational evidence such as event context and Google Maps route delays.</p>
+      </div>
+      <button id="runBtn">Run Yas Island Ops Scenario</button>
+    </section>
+
+    <section class="grid status-grid">
+      <div class="card"><span class="label">Workflow</span><strong>Detect → Verify → Approve → Learn</strong></div>
+      <div class="card"><span class="label">Scenario</span><strong>Etihad Arena post-event exit friction</strong></div>
+      <div class="card"><span class="label">Governance</span><strong>Public signals capped until corroborated</strong></div>
+    </section>
+
+    <section class="grid two">
+      <div class="card panel">
+        <h2>1. Signal Intake</h2>
+        <p class="muted">Reddit / YouTube / Apify-style public signals, all tagged unverified.</p>
+        <div id="signals" class="list empty">Run the scenario to collect signals.</div>
+      </div>
+      <div class="card panel">
+        <h2>2. Corroborating Evidence</h2>
+        <p class="muted">Operational evidence required before drafting action.</p>
+        <div id="evidence" class="list empty">Waiting for route/event evidence.</div>
+      </div>
+    </section>
+
+    <section class="grid two">
+      <div class="card panel">
+        <h2>3. Operational Case</h2>
+        <div id="caseCard" class="empty">No case opened yet.</div>
+      </div>
+      <div class="card panel">
+        <h2>4. Drafted Actions</h2>
+        <div id="actions" class="list empty">No actions drafted yet.</div>
+      </div>
+    </section>
+
+    <section class="card panel">
+      <h2>5. Brain Write-back</h2>
+      <p class="muted">After human approval, the resolved case becomes reusable institutional memory.</p>
+      <button id="resolveBtn" disabled>Resolve Case + Write to Brain</button>
+      <div id="lesson" class="lesson empty">No lesson stored yet.</div>
+    </section>
+  </main>
+  <script src="/static/app.js"></script>
+</body>
+</html>

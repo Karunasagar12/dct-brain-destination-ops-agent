@@ -1,0 +1,9 @@
+[
+  {"name":"AUH Airport → Yas Island","origin":"Zayed International Airport","destination":"Yas Island"},
+  {"name":"AUH Airport → Saadiyat Island","origin":"Zayed International Airport","destination":"Saadiyat Island"},
+  {"name":"Etihad Arena → Corniche hotels","origin":"Etihad Arena","destination":"Corniche Abu Dhabi"},
+  {"name":"Etihad Arena → AUH Airport","origin":"Etihad Arena","destination":"Zayed International Airport"},
+  {"name":"Louvre Abu Dhabi → Corniche","origin":"Louvre Abu Dhabi","destination":"Corniche Abu Dhabi"},
+  {"name":"Sheikh Zayed Grand Mosque → Yas Island","origin":"Sheikh Zayed Grand Mosque","destination":"Yas Island"},
+  {"name":"Saadiyat Cultural District → Yas Island","origin":"Saadiyat Cultural District","destination":"Yas Island"}
+]

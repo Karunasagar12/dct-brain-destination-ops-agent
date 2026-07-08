@@ -1,0 +1,10 @@
+{
+  "event_name": "Major international concert at Etihad Arena",
+  "venue": "Etihad Arena",
+  "area": "Yas Island",
+  "start_time": "2026-07-08T20:00:00+04:00",
+  "end_time": "2026-07-08T22:45:00+04:00",
+  "crowd_driver": true,
+  "source": "cached public event calendar sample",
+  "summary": "Late-ending major event likely to create outbound visitor transport pressure around Yas Island."
+}

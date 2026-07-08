@@ -1,0 +1,33 @@
+from __future__ import annotations
+
+from datetime import datetime, timezone
+
+from app.brain.memory import build_lesson_from_case
+from app.db import fetch_all, get, insert, update
+
+
+def list_lessons() -> list[dict]:
+    return fetch_all("brain_lessons")
+
+
+def resolve_case(case_id: int) -> dict:
+    case = get("cases", case_id)
+    if not case:
+        raise ValueError("case not found")
+    actions = [a for a in fetch_all("actions") if a.get("case_id") == case_id]
+    if not any(a["status"] == "approved" for a in actions):
+        raise ValueError("at least one action must be approved before Brain write-back")
+    route_evidence = next((e for e in fetch_all("evidence") if e["type"] == "route_delay"), None)
+    raw_route = route_evidence.get("raw_json", {}) if route_evidence else {"delay_minutes": 20, "risk": "high"}
+    lesson = build_lesson_from_case(case, raw_route)
+    payload = {
+        "case_id": case_id,
+        "lesson_text": lesson["lesson_text"],
+        "trigger_conditions_json": lesson["trigger_conditions"],
+        "future_use": lesson["future_use"],
+        "created_at": datetime.now(timezone.utc).isoformat(),
+        "reused_count": 0,
+    }
+    lesson_id = insert("brain_lessons", payload)
+    update("cases", case_id, status="resolved")
+    return {"id": lesson_id, **payload}

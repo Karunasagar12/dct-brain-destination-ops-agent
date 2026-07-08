@@ -1,0 +1,10 @@
+{
+  "route_name": "Etihad Arena → Corniche hotels",
+  "origin": "Etihad Arena, Yas Island, Abu Dhabi",
+  "destination": "Corniche Hotel Zone, Abu Dhabi",
+  "normal_duration_minutes": 24,
+  "traffic_duration_minutes": 52,
+  "delay_minutes": 28,
+  "delay_ratio": 2.16,
+  "source": "cached Google Maps-shaped response"
+}
