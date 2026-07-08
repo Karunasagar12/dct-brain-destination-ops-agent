@@ -10,25 +10,35 @@ python - <<'PY'
 import json, urllib.request
 base='http://127.0.0.1:8000'
 
-def post(path):
-    req=urllib.request.Request(base+path, method='POST')
+def post(path, data=None):
+    body = json.dumps(data or {}).encode() if data is not None else None
+    req=urllib.request.Request(base+path, data=body, headers={'Content-Type':'application/json'} if body else {}, method='POST')
     return json.loads(urllib.request.urlopen(req).read().decode())
+
+def get(path):
+    return json.loads(urllib.request.urlopen(base+path).read().decode())
 
 # A: success
 success = post('/demo/run-scenario/yas_success')
 assert success['case'] is not None
 assert success['score']['confidence'] > 0.85
 assert len(success['drafted_actions']) == 3
-# approve + write lesson
+# approve + write lesson/playbook
 action_id = success['drafted_actions'][0]['id']
-req=urllib.request.Request(base+f'/actions/{action_id}/approve', data=b'{"reviewer_note":"smoke"}', headers={'Content-Type':'application/json'}, method='POST')
-urllib.request.urlopen(req).read()
-lesson = post(f"/cases/{success['case']['id']}/resolve")
-assert 'Yas Island' in lesson['lesson_text']
-# second related run retrieves lesson
-warm = post('/demo/run-scenario/yas_success')
-assert warm['brain_references']
-assert 'pre-assigned from DCT Brain lesson' in warm['case']['recommended_owner']
+post(f'/actions/{action_id}/approve', {'reviewer_note':'smoke'})
+resolved = post(f"/cases/{success['case']['id']}/resolve")
+assert 'Yas Island' in resolved['lesson_text']
+assert resolved['playbook']['name'] == 'Yas Island post-event mobility playbook'
+assert get('/playbooks')
+# V2 readiness retrieves playbook
+readiness = post('/event-readiness/run')
+assert readiness['status'] == 'playbook_matched'
+assert 'Prepare pickup-zone FAQ' in readiness['readiness_actions']
+# replay exists
+replay = get('/replay/events')
+event_types = [e['event_type'] for e in replay]
+assert 'playbook_created' in event_types
+assert 'playbook_matched' in event_types
 # B: refusal
 refusal = post('/demo/run-scenario/public_spike_no_corroboration')
 assert refusal['case'] is None
@@ -39,5 +49,5 @@ heat = post('/demo/run-scenario/outdoor_heat_risk')
 assert heat['case'] is not None
 assert heat['score']['confidence'] > 0.85
 assert len(heat['drafted_actions']) == 3
-print('smoke ok: success, warm learning, refusal, heat risk')
+print('smoke ok: incident, playbook, readiness, refusal, heat, replay')
 PY

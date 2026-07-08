@@ -21,6 +21,8 @@
       <button data-scenario="public_spike_no_corroboration" class="secondary">Scenario B · Refusal path</button>
       <button data-scenario="outdoor_heat_risk" class="secondary">Scenario C · Heat risk</button>
       <button data-scenario="yas_success" id="followupBtn" class="secondary">Run Yas follow-up after Brain lesson</button>
+      <button id="readinessBtn" class="secondary">Run Future Etihad Arena Event</button>
+      <button id="replayBtn" class="secondary">Show Replay Timeline</button>
     </section>
 
     <section class="grid status-grid">
@@ -65,6 +67,18 @@
       <button id="resolveBtn" disabled>Resolve Case + Write to Brain</button>
       <div id="brainRefs" class="list empty">No prior Brain lesson retrieved.</div>
       <div id="lesson" class="lesson empty">No lesson stored yet.</div>
+    </section>
+    <section class="grid two">
+      <div class="card panel">
+        <h2>6. Event Readiness Agent</h2>
+        <p class="muted">Uses stored playbooks to draft proactive guidance before a future event.</p>
+        <div id="readiness" class="list empty">Resolve a Yas case, then run future event readiness.</div>
+      </div>
+      <div class="card panel">
+        <h2>7. Replay Timeline</h2>
+        <p class="muted">Audit trail of decisions, approvals, Brain write-back, and playbook reuse.</p>
+        <div id="replay" class="list empty">No replay loaded.</div>
+      </div>
     </section>
   </main>
   <script src="/static/app.js"></script>

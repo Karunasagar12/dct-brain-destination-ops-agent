@@ -39,7 +39,8 @@ def init_db() -> None:
                 text TEXT NOT NULL,
                 location_hint TEXT,
                 timestamp TEXT,
-                raw_json TEXT
+                raw_json TEXT,
+                reliability REAL
             );
             CREATE TABLE IF NOT EXISTS evidence (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -83,15 +84,47 @@ def init_db() -> None:
                 created_at TEXT NOT NULL,
                 reused_count INTEGER NOT NULL DEFAULT 0
             );
+            CREATE TABLE IF NOT EXISTS playbooks (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                name TEXT NOT NULL,
+                source_case_id INTEGER,
+                trigger_conditions_json TEXT NOT NULL,
+                recommended_actions_json TEXT NOT NULL,
+                owner TEXT NOT NULL,
+                evidence_required_json TEXT NOT NULL,
+                expected_outcome TEXT,
+                observed_outcome TEXT,
+                effectiveness_score REAL,
+                reuse_recommendation TEXT,
+                created_at TEXT NOT NULL,
+                last_used_at TEXT,
+                reuse_count INTEGER NOT NULL DEFAULT 0
+            );
+            CREATE TABLE IF NOT EXISTS audit_events (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                case_id INTEGER,
+                scenario_id TEXT,
+                event_type TEXT NOT NULL,
+                summary TEXT NOT NULL,
+                payload_json TEXT,
+                created_at TEXT NOT NULL
+            );
             """
         )
+        _ensure_column(conn, "signals", "reliability", "REAL")
+
+
+def _ensure_column(conn: sqlite3.Connection, table: str, column: str, column_type: str) -> None:
+    existing = {row[1] for row in conn.execute(f"PRAGMA table_info({table})").fetchall()}
+    if column not in existing:
+        conn.execute(f"ALTER TABLE {table} ADD COLUMN {column} {column_type}")
 
 
 def reset_demo_data(preserve_lessons: bool = False) -> None:
     with connect() as conn:
-        tables = ["signals", "evidence", "cases", "actions", "approvals"]
+        tables = ["signals", "evidence", "cases", "actions", "approvals", "audit_events"]
         if not preserve_lessons:
-            tables.append("brain_lessons")
+            tables.extend(["brain_lessons", "playbooks"])
         for table in tables:
             conn.execute(f"DELETE FROM {table}")
 
@@ -132,7 +165,7 @@ def get(table: str, row_id: int) -> dict[str, Any] | None:
 
 def row_to_dict(row: sqlite3.Row) -> dict[str, Any]:
     d = dict(row)
-    for key in ["raw_json", "trigger_conditions_json"]:
+    for key in ["raw_json", "trigger_conditions_json", "recommended_actions_json", "evidence_required_json", "payload_json"]:
         if key in d and isinstance(d[key], str) and d[key]:
             try:
                 d[key] = json.loads(d[key])

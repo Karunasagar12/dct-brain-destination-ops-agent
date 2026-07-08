@@ -20,6 +20,20 @@ _OWNED = {"concierge_logs", "crm", "survey", "owned_channel", "partner_feed"}
 _AUTHORITATIVE = {"dct_policy", "approved_dct_content", "visit_abudhabi", "tourism_strategy"}
 
 
+SOURCE_RELIABILITY = {
+    TrustLevel.PUBLIC_UNVERIFIED: 0.25,
+    TrustLevel.PUBLIC_EXPERIENCE: 0.45,
+    TrustLevel.OPERATIONAL: 0.85,
+    TrustLevel.OWNED_GOVERNED: 0.95,
+    TrustLevel.AUTHORITATIVE: 1.00,
+}
+
+
+def reliability_for_trust(trust: TrustLevel | str) -> float:
+    level = trust if isinstance(trust, TrustLevel) else TrustLevel(str(trust))
+    return SOURCE_RELIABILITY[level]
+
+
 def tag_trust(source_type: str) -> TrustLevel:
     normalized = (source_type or "").strip().lower()
     if normalized in _PUBLIC_UNVERIFIED:

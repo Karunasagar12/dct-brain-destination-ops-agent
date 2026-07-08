@@ -3,7 +3,9 @@ from __future__ import annotations
 from datetime import datetime, timezone
 
 from app.brain.memory import build_lesson_from_case
+from app.brain.playbooks import create_playbook_from_case
 from app.db import fetch_all, get, insert, update
+from app.workflows.audit import log_audit_event
 
 
 def list_lessons() -> list[dict]:
@@ -15,7 +17,8 @@ def resolve_case(case_id: int) -> dict:
     if not case:
         raise ValueError("case not found")
     actions = [a for a in fetch_all("actions") if a.get("case_id") == case_id]
-    if not any(a["status"] == "approved" for a in actions):
+    approved_actions = [a for a in actions if a["status"] == "approved"]
+    if not approved_actions:
         raise ValueError("at least one action must be approved before Brain write-back")
     route_evidence = next((e for e in fetch_all("evidence") if e["type"] == "route_delay"), None)
     raw_route = route_evidence.get("raw_json", {}) if route_evidence else {"delay_minutes": 20, "risk": "high"}
@@ -29,5 +32,8 @@ def resolve_case(case_id: int) -> dict:
         "reused_count": 0,
     }
     lesson_id = insert("brain_lessons", payload)
+    log_audit_event("brain_lesson_written", "Resolved case wrote a reusable DCT Brain lesson.", case_id=case_id, payload=payload)
+    playbook = create_playbook_from_case(case, raw_route, approved_actions)
+    log_audit_event("playbook_created", f"Created playbook: {playbook['name']}", case_id=case_id, payload=playbook)
     update("cases", case_id, status="resolved")
-    return {"id": lesson_id, **payload}
+    return {"id": lesson_id, **payload, "playbook": playbook}

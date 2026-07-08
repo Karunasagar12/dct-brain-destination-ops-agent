@@ -7,6 +7,7 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
 from app.db import fetch_all, get, insert, update
+from app.workflows.audit import log_audit_event
 
 router = APIRouter()
 
@@ -37,6 +38,7 @@ def approve_action(action_id: int, payload: ReviewPayload | None = None):
         "created_at": datetime.now(timezone.utc).isoformat(),
     }
     approval_id = insert("approvals", approval)
+    log_audit_event("action_approved", f"Approved action {action_id}.", case_id=action.get("case_id"), payload={"action_id": action_id})
     return {"id": approval_id, **approval, "action_status": "approved"}
 
 
@@ -53,6 +55,7 @@ def reject_action(action_id: int, payload: ReviewPayload | None = None):
         "created_at": datetime.now(timezone.utc).isoformat(),
     }
     approval_id = insert("approvals", approval)
+    log_audit_event("action_rejected", f"Rejected action {action_id}.", case_id=action.get("case_id"), payload={"action_id": action_id})
     return {"id": approval_id, **approval, "action_status": "rejected"}
 
 

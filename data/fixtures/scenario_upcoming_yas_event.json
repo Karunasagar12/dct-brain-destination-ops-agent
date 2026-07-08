@@ -1,0 +1,9 @@
+{
+  "id": "upcoming_yas_event",
+  "event_name": "Upcoming major event at Etihad Arena",
+  "venue": "Etihad Arena",
+  "area": "Yas Island",
+  "end_time": "2026-07-09T22:45:00+04:00",
+  "expected_attendance_band": "large",
+  "source": "cached public event calendar sample"
+}

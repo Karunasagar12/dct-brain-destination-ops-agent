@@ -5,9 +5,10 @@ from datetime import datetime, timezone
 
 from app.adapters.fixtures import load_fixture
 from app.db import fetch_all, init_db, insert, reset_demo_data
+from app.workflows.audit import log_audit_event
 from app.workflows.drafting import draft_actions
 from app.workflows.scoring import classify_delay, confidence_timeline, score_case
-from app.workflows.trust import tag_trust
+from app.workflows.trust import reliability_for_trust, tag_trust
 
 CASE_OPEN_THRESHOLD = 0.70
 SCENARIO_FILES = {
@@ -23,13 +24,11 @@ def _now() -> str:
 
 
 def _normalize_signals(raw_signals: list[dict]) -> list[dict]:
-    return [
-        {
-            **raw,
-            "trust_level": tag_trust(raw.get("source_type", raw.get("source", "public_forum"))).value,
-        }
-        for raw in raw_signals
-    ]
+    normalized = []
+    for raw in raw_signals:
+        trust = tag_trust(raw.get("source_type", raw.get("source", "public_forum")))
+        normalized.append({**raw, "trust_level": trust.value, "reliability": reliability_for_trust(trust)})
+    return normalized
 
 
 def _normalize_route(raw: dict) -> dict:
@@ -43,15 +42,16 @@ def _normalize_route(raw: dict) -> dict:
         "delay_ratio": ratio,
         "risk": classify_delay(delay, ratio),
         "trust_level": "operational",
+        "reliability": 0.85,
     }
 
 
 def _normalize_event(raw: dict) -> dict:
-    return {**raw, "trust_level": "operational"}
+    return {**raw, "trust_level": "operational", "reliability": 0.85}
 
 
 def _normalize_weather(raw: dict) -> dict:
-    return {**raw, "trust_level": "operational"}
+    return {**raw, "trust_level": "operational", "reliability": 0.85}
 
 
 def _evidence_for(event: dict, route: dict, weather: dict) -> list[dict]:
@@ -116,6 +116,9 @@ async def _run_scenario_async(scenario_id: str, persist: bool = True, reset: boo
 
     scenario = load_fixture(SCENARIO_FILES[scenario_id])
     signals = _normalize_signals(load_fixture(scenario["signals_file"]))
+    if persist:
+        log_audit_event("signals_collected", f"Collected {len(signals)} public signals.", scenario_id=scenario_id, payload={"count": len(signals)})
+        log_audit_event("trust_tagged", "Tagged public signals as unverified before corroboration.", scenario_id=scenario_id, payload={"trust_levels": sorted({s["trust_level"] for s in signals})})
     event = _normalize_event(scenario["event"])
     route = _normalize_route(scenario["route"])
     weather = _normalize_weather(scenario.get("weather", {"heat_risk": "normal"}))
@@ -136,6 +139,8 @@ async def _run_scenario_async(scenario_id: str, persist: bool = True, reset: boo
         weather_risk=weather.get("heat_risk", "normal"),
     )
     evidence = _evidence_for(event, route, weather)
+    if persist:
+        log_audit_event("evidence_correlated", f"Correlated {len(evidence)} operational evidence item(s).", scenario_id=scenario_id, payload={"evidence_types": [e["type"] for e in evidence], "score": score})
     brain_references = _find_brain_references(scenario)
 
     outcome = {
@@ -165,6 +170,8 @@ async def _run_scenario_async(scenario_id: str, persist: bool = True, reset: boo
             "status": "case_opened",
             "message": "Operational corroboration met the governance threshold; a governed case was opened.",
         }
+    elif persist:
+        log_audit_event("case_refused", "Insufficient corroboration; no governed case opened.", scenario_id=scenario_id, payload={"score": score})
 
     if persist:
         for signal in signals:
@@ -174,6 +181,7 @@ async def _run_scenario_async(scenario_id: str, persist: bool = True, reset: boo
         if case:
             case_id = insert("cases", {k: v for k, v in case.items() if k != "priority_note"})
             case["id"] = case_id
+            log_audit_event("case_opened", f"Opened case: {case['title']}", case_id=case_id, scenario_id=scenario_id, payload={"case": case, "score": score})
     elif case:
         case["id"] = 1
 
@@ -185,6 +193,7 @@ async def _run_scenario_async(scenario_id: str, persist: bool = True, reset: boo
         if persist:
             for action in actions:
                 action["id"] = insert("actions", {k: v for k, v in action.items() if k not in {"evidence_trail", "trust_badges"}})
+            log_audit_event("actions_drafted", f"Drafted {len(actions)} action(s) for approval.", case_id=case.get("id"), scenario_id=scenario_id, payload={"action_types": [a["action_type"] for a in actions]})
 
     return {
         "scenario": {"id": scenario_id, "title": scenario["title"]},

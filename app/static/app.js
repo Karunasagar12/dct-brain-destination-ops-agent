@@ -43,7 +43,7 @@ function renderSignals(signals){
   $('signals').innerHTML = signals.map(s => `
     <div class="item">
       <p>${escapeHtml(s.text)}</p>
-      <div class="chips">${chip(s.source)}${chip(s.trust_level,'unverified')}${chip(s.location_hint)}</div>
+      <div class="chips">${chip(s.source)}${chip(s.trust_level,'unverified')}${chip('reliability '+s.reliability)}${chip(s.location_hint)}</div>
     </div>`).join('');
 }
 
@@ -56,7 +56,7 @@ function renderEvidence(data){
   }
   $('evidence').className = 'list';
   $('evidence').innerHTML = evidence.map(e => `
-    <div class="item"><p><b>${escapeHtml(e.type)}:</b> ${escapeHtml(e.summary)}</p><div class="chips">${chip(e.strength,'operational')}${chip('operational','operational')}</div></div>`).join('');
+    <div class="item"><p><b>${escapeHtml(e.type)}:</b> ${escapeHtml(e.summary)}</p><div class="chips">${chip(e.strength,'operational')}${chip('operational','operational')}${chip('reliability '+(e.raw_json?.reliability || 0.85),'operational')}</div></div>`).join('');
 }
 
 function renderCase(c, outcome){
@@ -118,13 +118,42 @@ async function rejectAction(id){
 async function resolveCase(){
   if(!currentCaseId || !approvedAny) return;
   const res = await fetch(`/cases/${currentCaseId}/resolve`, {method:'POST'});
-  const lesson = await res.json();
+  const resolved = await res.json();
   $('lesson').className = 'lesson';
-  $('lesson').innerHTML = `<b>Lesson stored in DCT Brain</b><br>${escapeHtml(lesson.lesson_text)}<br><br><span class="muted">${escapeHtml(lesson.future_use)}</span>`;
+  $('lesson').innerHTML = `<b>Lesson stored in DCT Brain</b><br>${escapeHtml(resolved.lesson_text)}<br><br><b>Playbook created</b><br>${escapeHtml(resolved.playbook?.name || 'Structured playbook created')}<br><span class="muted">${escapeHtml(resolved.future_use)}</span>`;
   $('resolveBtn').disabled = true;
+}
+
+async function runEventReadiness(){
+  const res = await fetch('/event-readiness/run', {method:'POST'});
+  const data = await res.json();
+  if(data.status !== 'playbook_matched'){
+    $('readiness').className = 'list empty';
+    $('readiness').textContent = data.explanation;
+    return;
+  }
+  $('readiness').className = 'list';
+  $('readiness').innerHTML = `
+    <div class="item"><p><b>${escapeHtml(data.explanation)}</b></p>${chip('playbook_matched','approved')}</div>
+    ${data.matched_playbooks.map(p=>`<div class="item"><p><b>${escapeHtml(p.name)}</b></p><p>Reuse count: ${escapeHtml(p.reuse_count)}</p>${chip('retrieved_from_dct_brain','approved')}</div>`).join('')}
+    <div class="item"><p><b>Proactive readiness actions</b></p><ul>${data.readiness_actions.map(a=>`<li>${escapeHtml(a)}</li>`).join('')}</ul></div>`;
+}
+
+async function showReplay(){
+  const res = await fetch('/replay/events');
+  const events = await res.json();
+  if(!events.length){
+    $('replay').className = 'list empty';
+    $('replay').textContent = 'No audit events recorded yet.';
+    return;
+  }
+  $('replay').className = 'list';
+  $('replay').innerHTML = events.map(e=>`<div class="item"><p><b>${escapeHtml(e.event_type)}</b></p><p>${escapeHtml(e.summary)}</p><div class="chips">${chip(e.scenario_id || 'case '+e.case_id)}${chip('audit')}</div></div>`).join('');
 }
 
 document.querySelectorAll('button[data-scenario]').forEach(btn => {
   btn.addEventListener('click', () => runScenario(btn.dataset.scenario));
 });
 $('resolveBtn').addEventListener('click', resolveCase);
+$('readinessBtn').addEventListener('click', runEventReadiness);
+$('replayBtn').addEventListener('click', showReplay);
