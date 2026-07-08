@@ -13,6 +13,12 @@ def test_public_and_event_case_capped_below_high_confidence():
 
 
 def test_yas_case_reaches_high_confidence_with_maps_delay():
-    result = score_case(public_signal_count=10, public_source_count=3, has_event_context=True, route_risk="high", has_weather_risk=False)
+    result = score_case(public_signal_count=10, public_source_count=3, has_event_context=True, route_risk="high", weather_risk="normal")
+    assert result["confidence"] >= 0.85
+    assert result["case_level"] == "high_confidence"
+
+
+def test_weather_heat_risk_can_corroborate_without_maps_delay():
+    result = score_case(public_signal_count=10, public_source_count=3, has_event_context=True, route_risk="normal", weather_risk="high")
     assert result["confidence"] >= 0.85
     assert result["case_level"] == "high_confidence"

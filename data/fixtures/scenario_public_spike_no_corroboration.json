@@ -1,0 +1,25 @@
+{
+  "id": "public_spike_no_corroboration",
+  "title": "Unverified Yas Island chatter without operational corroboration",
+  "query": "Yas Island Etihad Arena taxi traffic",
+  "affected_area": "Yas Island / Etihad Arena outbound routes",
+  "base_owner": "Events Operations / Visitor Experience",
+  "signals_file": "yas_public_signals.json",
+  "event": {
+    "event_name": "No confirmed major event",
+    "venue": "Unknown",
+    "area": "Yas Island",
+    "crowd_driver": false,
+    "source": "cached event lookup",
+    "summary": "No confirmed crowd-driving event matched the public chatter window."
+  },
+  "route": {
+    "route_name": "Etihad Arena → Corniche hotels",
+    "origin": "Etihad Arena, Yas Island, Abu Dhabi",
+    "destination": "Corniche Hotel Zone, Abu Dhabi",
+    "normal_duration_minutes": 24,
+    "traffic_duration_minutes": 28,
+    "source": "cached Google Maps-shaped no-delay response"
+  },
+  "weather": {"location": "Yas Island", "heat_risk": "normal", "source": "fallback weather status"}
+}

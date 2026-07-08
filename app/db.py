@@ -87,9 +87,12 @@ def init_db() -> None:
         )
 
 
-def reset_demo_data() -> None:
+def reset_demo_data(preserve_lessons: bool = False) -> None:
     with connect() as conn:
-        for table in ["signals", "evidence", "cases", "actions", "approvals", "brain_lessons"]:
+        tables = ["signals", "evidence", "cases", "actions", "approvals"]
+        if not preserve_lessons:
+            tables.append("brain_lessons")
+        for table in tables:
             conn.execute(f"DELETE FROM {table}")
 
 

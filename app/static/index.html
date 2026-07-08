@@ -12,27 +12,39 @@
       <div>
         <p class="eyebrow">DCT Brain · Destination Operations Agent</p>
         <h1>Detect visitor friction, verify it, draft governed actions, and write the lesson back.</h1>
-        <p class="sub">Public visitor chatter is treated as unverified until corroborated by operational evidence such as event context and Google Maps route delays.</p>
+        <p class="sub">Public chatter starts unverified. The agent only opens cases after corroboration from operational evidence.</p>
       </div>
-      <button id="runBtn">Run Yas Island Ops Scenario</button>
+    </section>
+
+    <section class="scenario-bar card">
+      <button data-scenario="yas_success">Scenario A · Yas success</button>
+      <button data-scenario="public_spike_no_corroboration" class="secondary">Scenario B · Refusal path</button>
+      <button data-scenario="outdoor_heat_risk" class="secondary">Scenario C · Heat risk</button>
+      <button data-scenario="yas_success" id="followupBtn" class="secondary">Run Yas follow-up after Brain lesson</button>
     </section>
 
     <section class="grid status-grid">
       <div class="card"><span class="label">Workflow</span><strong>Detect → Verify → Approve → Learn</strong></div>
-      <div class="card"><span class="label">Scenario</span><strong>Etihad Arena post-event exit friction</strong></div>
-      <div class="card"><span class="label">Governance</span><strong>Public signals capped until corroborated</strong></div>
+      <div class="card"><span class="label">Governance</span><strong>public_unverified → corroborated → approved</strong></div>
+      <div class="card"><span class="label">Current outcome</span><strong id="outcomeText">No scenario run yet</strong></div>
+    </section>
+
+    <section class="card panel">
+      <h2>Confidence climb</h2>
+      <p class="muted">The confidence ladder is visible: public signals are capped until operational evidence corroborates them.</p>
+      <div id="timeline" class="timeline empty">Run a scenario to see confidence rise or stop.</div>
     </section>
 
     <section class="grid two">
       <div class="card panel">
         <h2>1. Signal Intake</h2>
-        <p class="muted">Reddit / YouTube / Apify-style public signals, all tagged unverified.</p>
-        <div id="signals" class="list empty">Run the scenario to collect signals.</div>
+        <p class="muted">Public signals are useful, but weak.</p>
+        <div id="signals" class="list empty">Run a scenario to collect signals.</div>
       </div>
       <div class="card panel">
         <h2>2. Corroborating Evidence</h2>
-        <p class="muted">Operational evidence required before drafting action.</p>
-        <div id="evidence" class="list empty">Waiting for route/event evidence.</div>
+        <p class="muted">Operational evidence gates case creation.</p>
+        <div id="evidence" class="list empty">Waiting for route/event/weather evidence.</div>
       </div>
     </section>
 
@@ -51,6 +63,7 @@
       <h2>5. Brain Write-back</h2>
       <p class="muted">After human approval, the resolved case becomes reusable institutional memory.</p>
       <button id="resolveBtn" disabled>Resolve Case + Write to Brain</button>
+      <div id="brainRefs" class="list empty">No prior Brain lesson retrieved.</div>
       <div id="lesson" class="lesson empty">No lesson stored yet.</div>
     </section>
   </main>

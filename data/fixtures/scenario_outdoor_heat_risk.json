@@ -1,0 +1,32 @@
+{
+  "id": "outdoor_heat_risk",
+  "title": "Outdoor cultural event heat-risk visitor friction",
+  "query": "Abu Dhabi outdoor cultural event heat family visitor",
+  "affected_area": "Outdoor cultural event / visitor comfort zone",
+  "base_owner": "Culture Events / Visitor Experience",
+  "signals_file": "heat_public_signals.json",
+  "event": {
+    "event_name": "Outdoor heritage programming afternoon block",
+    "venue": "Outdoor cultural event venue",
+    "area": "Cultural district",
+    "end_time": "2026-07-08T18:00:00+04:00",
+    "crowd_driver": true,
+    "source": "cached public event calendar sample",
+    "summary": "Outdoor cultural programming overlaps with afternoon visitor heat-exposure window."
+  },
+  "route": {
+    "route_name": "Cultural district → Corniche hotels",
+    "origin": "Cultural district",
+    "destination": "Corniche Hotel Zone, Abu Dhabi",
+    "normal_duration_minutes": 18,
+    "traffic_duration_minutes": 20,
+    "source": "cached Google Maps-shaped normal response"
+  },
+  "weather": {
+    "location": "Abu Dhabi cultural district",
+    "temperature_c": 42,
+    "heat_risk": "high",
+    "source": "cached OpenWeather-shaped heat-risk response",
+    "summary": "Temperature is high enough to create visitor comfort and safety risk for outdoor programming."
+  }
+}

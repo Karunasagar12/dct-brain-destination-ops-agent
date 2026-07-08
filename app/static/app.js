@@ -4,24 +4,38 @@ let approvedAny = false;
 const $ = (id) => document.getElementById(id);
 
 function chip(text, cls='') { return `<span class="chip ${cls}">${text}</span>`; }
-function escapeHtml(s){return String(s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function escapeHtml(s){return String(s ?? '').replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
 
-async function runScenario(){
-  $('runBtn').disabled = true;
-  $('runBtn').textContent = 'Running agent workflow…';
-  const res = await fetch('/demo/run-yas-scenario', {method:'POST'});
+async function runScenario(scenarioId){
+  document.querySelectorAll('button[data-scenario]').forEach(b => b.disabled = true);
+  const res = await fetch(`/demo/run-scenario/${scenarioId}`, {method:'POST'});
   const data = await res.json();
-  currentCaseId = data.case.id;
+  currentCaseId = data.case ? data.case.id : null;
   approvedAny = false;
-  renderSignals(data.signals);
-  renderEvidence(data.evidence, data.route, data.event);
-  renderCase(data.case);
-  renderActions(data.drafted_actions);
+  renderOutcome(data);
+  renderTimeline(data.confidence_timeline || []);
+  renderSignals(data.signals || []);
+  renderEvidence(data);
+  renderCase(data.case, data.outcome);
+  renderActions(data.drafted_actions || []);
+  renderBrainRefs(data.brain_references || []);
   $('lesson').className = 'lesson empty';
-  $('lesson').textContent = 'Approve an action, then resolve the case to write the lesson back.';
+  $('lesson').textContent = data.case ? 'Approve an action, then resolve the case to write the lesson back.' : 'No case was opened, so there is no lesson to write back.';
   $('resolveBtn').disabled = true;
-  $('runBtn').disabled = false;
-  $('runBtn').textContent = 'Run Yas Island Ops Scenario';
+  document.querySelectorAll('button[data-scenario]').forEach(b => b.disabled = false);
+}
+
+function renderOutcome(data){
+  $('outcomeText').textContent = `${data.scenario.title}: ${data.outcome.status}`;
+}
+
+function renderTimeline(items){
+  $('timeline').className = 'timeline';
+  $('timeline').innerHTML = items.map((t, idx) => `
+    <div class="step">
+      <div class="dot">${idx+1}</div>
+      <div><b>${escapeHtml(t.stage)}</b><div class="bar"><span style="width:${Math.round(t.confidence*100)}%"></span></div><div class="chips">${chip('confidence '+t.confidence, t.status === 'corroborated' ? 'operational' : 'unverified')}${chip(t.status)}</div></div>
+    </div>`).join('');
 }
 
 function renderSignals(signals){
@@ -33,18 +47,28 @@ function renderSignals(signals){
     </div>`).join('');
 }
 
-function renderEvidence(evidence, route, event){
+function renderEvidence(data){
+  const evidence = data.evidence || [];
+  if(!evidence.length){
+    $('evidence').className = 'list empty';
+    $('evidence').innerHTML = 'No sufficient operational corroboration found.';
+    return;
+  }
   $('evidence').className = 'list';
-  $('evidence').innerHTML = `
-    <div class="item"><p><b>Event context:</b> ${escapeHtml(event.summary)}</p><div class="chips">${chip(event.venue)}${chip(event.trust_level,'operational')}</div></div>
-    <div class="item"><p><b>Route delay:</b> ${escapeHtml(route.route_name)} is ${route.traffic_duration_minutes} min vs ${route.normal_duration_minutes} min baseline (+${route.delay_minutes} min).</p><div class="chips">${chip(route.risk,'operational')}${chip(route.trust_level,'operational')}</div></div>`;
+  $('evidence').innerHTML = evidence.map(e => `
+    <div class="item"><p><b>${escapeHtml(e.type)}:</b> ${escapeHtml(e.summary)}</p><div class="chips">${chip(e.strength,'operational')}${chip('operational','operational')}</div></div>`).join('');
 }
 
-function renderCase(c){
+function renderCase(c, outcome){
+  if(!c){
+    $('caseCard').className = 'empty';
+    $('caseCard').innerHTML = `<b>No governed case opened.</b><br>${escapeHtml(outcome.message)}`;
+    return;
+  }
   $('caseCard').className = '';
   $('caseCard').innerHTML = `
     <div class="case-title">${escapeHtml(c.title)}</div>
-    <div class="chips">${chip(c.status,'case')}${chip(c.severity,'case')}${chip('confidence '+c.confidence,'case')}</div>
+    <div class="chips">${chip(c.status,'case')}${chip(c.severity,'case')}${chip('confidence '+c.confidence,'case')}${chip(c.priority_note || 'normal')}</div>
     <div class="metric-row">
       <div class="metric"><span class="label">Owner</span><b>${escapeHtml(c.recommended_owner)}</b></div>
       <div class="metric"><span class="label">Area</span><b>${escapeHtml(c.affected_area)}</b></div>
@@ -53,14 +77,30 @@ function renderCase(c){
 }
 
 function renderActions(actions){
+  if(!actions.length){
+    $('actions').className = 'list empty';
+    $('actions').textContent = 'No actions drafted because the governance threshold was not met.';
+    return;
+  }
   $('actions').className = 'list';
   $('actions').innerHTML = actions.map(a => `
     <div class="item" id="action-${a.id}">
       <p><b>${escapeHtml(a.title)}</b></p>
       <p>${escapeHtml(a.body)}</p>
-      <div class="chips"><span id="status-${a.id}">${chip(a.status,'drafted')}</span>${chip(a.action_type)}</div>
+      <details><summary>Evidence trail</summary><ul>${(a.evidence_trail||[]).map(x=>`<li>${escapeHtml(x)}</li>`).join('')}</ul></details>
+      <div class="chips"><span id="status-${a.id}">${chip(a.status,'drafted')}</span>${(a.trust_badges||[]).map(x=>chip(x, x==='public_unverified'?'unverified':x==='corroborated'?'operational':'')).join('')}${chip(a.action_type)}</div>
       <div class="action-footer"><button onclick="approveAction(${a.id})">Approve</button><button class="secondary" onclick="rejectAction(${a.id})">Reject</button></div>
     </div>`).join('');
+}
+
+function renderBrainRefs(refs){
+  if(!refs.length){
+    $('brainRefs').className = 'list empty';
+    $('brainRefs').textContent = 'No prior Brain lesson retrieved.';
+    return;
+  }
+  $('brainRefs').className = 'list';
+  $('brainRefs').innerHTML = refs.map(r => `<div class="item"><p><b>${escapeHtml(r.reference)}</b></p><p>${escapeHtml(r.lesson_text)}</p>${chip('retrieved_from_brain','approved')}</div>`).join('');
 }
 
 async function approveAction(id){
@@ -84,5 +124,7 @@ async function resolveCase(){
   $('resolveBtn').disabled = true;
 }
 
-$('runBtn').addEventListener('click', runScenario);
+document.querySelectorAll('button[data-scenario]').forEach(btn => {
+  btn.addEventListener('click', () => runScenario(btn.dataset.scenario));
+});
 $('resolveBtn').addEventListener('click', resolveCase);

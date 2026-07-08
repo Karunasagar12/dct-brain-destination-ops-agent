@@ -9,16 +9,35 @@ curl -f http://127.0.0.1:8000/health
 python - <<'PY'
 import json, urllib.request
 base='http://127.0.0.1:8000'
-req=urllib.request.Request(base+'/demo/run-yas-scenario', method='POST')
-data=json.loads(urllib.request.urlopen(req).read().decode())
-assert data['case']['confidence'] >= 0.85
-assert len(data['drafted_actions']) == 3
-action_id=data['drafted_actions'][0]['id']
+
+def post(path):
+    req=urllib.request.Request(base+path, method='POST')
+    return json.loads(urllib.request.urlopen(req).read().decode())
+
+# A: success
+success = post('/demo/run-scenario/yas_success')
+assert success['case'] is not None
+assert success['score']['confidence'] > 0.85
+assert len(success['drafted_actions']) == 3
+# approve + write lesson
+action_id = success['drafted_actions'][0]['id']
 req=urllib.request.Request(base+f'/actions/{action_id}/approve', data=b'{"reviewer_note":"smoke"}', headers={'Content-Type':'application/json'}, method='POST')
 urllib.request.urlopen(req).read()
-case_id=data['case']['id']
-req=urllib.request.Request(base+f'/cases/{case_id}/resolve', method='POST')
-lesson=json.loads(urllib.request.urlopen(req).read().decode())
+lesson = post(f"/cases/{success['case']['id']}/resolve")
 assert 'Yas Island' in lesson['lesson_text']
-print('smoke ok:', data['case']['title'], lesson['lesson_text'])
+# second related run retrieves lesson
+warm = post('/demo/run-scenario/yas_success')
+assert warm['brain_references']
+assert 'pre-assigned from DCT Brain lesson' in warm['case']['recommended_owner']
+# B: refusal
+refusal = post('/demo/run-scenario/public_spike_no_corroboration')
+assert refusal['case'] is None
+assert refusal['drafted_actions'] == []
+assert refusal['outcome']['status'] == 'insufficient_corroboration'
+# C: weather
+heat = post('/demo/run-scenario/outdoor_heat_risk')
+assert heat['case'] is not None
+assert heat['score']['confidence'] > 0.85
+assert len(heat['drafted_actions']) == 3
+print('smoke ok: success, warm learning, refusal, heat risk')
 PY

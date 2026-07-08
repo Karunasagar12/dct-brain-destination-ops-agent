@@ -1,0 +1,8 @@
+[
+  {"source":"reddit","source_type":"reddit","text":"Is the outdoor heritage event still recommended this afternoon? It looks extremely hot for families.","location_hint":"Outdoor cultural event"},
+  {"source":"youtube","source_type":"youtube","text":"The event looked beautiful, but visitors in comments keep asking about shade and water stations.","location_hint":"Outdoor cultural event"},
+  {"source":"apify_instagram","source_type":"apify_social","text":"Planning to visit the outdoor festival but worried about the heat after 2 PM.","location_hint":"Outdoor cultural event"},
+  {"source":"reddit","source_type":"reddit","text":"Any indoor alternatives near the cultural district during the heat? Traveling with kids.","location_hint":"Cultural district"},
+  {"source":"youtube","source_type":"youtube","text":"Summer outdoor activities need clearer timing guidance for tourists.","location_hint":"Abu Dhabi outdoor activities"},
+  {"source":"apify_reviews","source_type":"apify_social","text":"Great cultural programming, but shade and hydration information should be clearer.","location_hint":"Outdoor event venue"}
+]

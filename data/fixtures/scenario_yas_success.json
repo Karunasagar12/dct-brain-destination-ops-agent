@@ -1,0 +1,27 @@
+{
+  "id": "yas_success",
+  "title": "Yas Island post-event transport friction",
+  "query": "Yas Island Etihad Arena taxi traffic",
+  "affected_area": "Yas Island / Etihad Arena outbound routes",
+  "base_owner": "Events Operations / Visitor Experience",
+  "signals_file": "yas_public_signals.json",
+  "event": {
+    "event_name": "Major international concert at Etihad Arena",
+    "venue": "Etihad Arena",
+    "area": "Yas Island",
+    "start_time": "2026-07-08T20:00:00+04:00",
+    "end_time": "2026-07-08T22:45:00+04:00",
+    "crowd_driver": true,
+    "source": "cached public event calendar sample",
+    "summary": "Late-ending major event likely to create outbound visitor transport pressure around Yas Island."
+  },
+  "route": {
+    "route_name": "Etihad Arena → Corniche hotels",
+    "origin": "Etihad Arena, Yas Island, Abu Dhabi",
+    "destination": "Corniche Hotel Zone, Abu Dhabi",
+    "normal_duration_minutes": 24,
+    "traffic_duration_minutes": 52,
+    "source": "cached Google Maps-shaped response"
+  },
+  "weather": {"location": "Yas Island", "heat_risk": "normal", "source": "fallback weather status"}
+}
