@@ -4,7 +4,7 @@ from app.config import settings
 
 
 def llm_available() -> bool:
-    return bool(settings.openai_api_key or (settings.azure_openai_endpoint and settings.azure_openai_api_key) or settings.openrouter_api_key)
+    return bool(settings.openai_api_key or settings.azure_openai_endpoint or settings.openrouter_api_key)
 
 
 def _fallback(action_type: str, case: dict, evidence: list[dict]) -> str:
@@ -21,7 +21,15 @@ def draft_with_template(action_type: str, case: dict, evidence: list[dict]) -> s
         return _fallback(action_type, case, evidence)
     try:
         from openai import OpenAI
-        if settings.openrouter_api_key:
+        if settings.azure_openai_endpoint:
+            if settings.azure_openai_api_key:
+                client = OpenAI(base_url=settings.azure_openai_endpoint, api_key=settings.azure_openai_api_key)
+            else:
+                from azure.identity import DefaultAzureCredential, get_bearer_token_provider
+                token_provider = get_bearer_token_provider(DefaultAzureCredential(), "https://ai.azure.com/.default")
+                client = OpenAI(base_url=settings.azure_openai_endpoint, api_key=token_provider)
+            model = settings.azure_openai_model
+        elif settings.openrouter_api_key:
             client = OpenAI(base_url="https://openrouter.ai/api/v1", api_key=settings.openrouter_api_key)
             model = "openai/gpt-4o-mini"
         else:

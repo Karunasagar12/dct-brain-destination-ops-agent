@@ -6,7 +6,7 @@ from pathlib import Path
 
 try:
     from dotenv import load_dotenv
-    load_dotenv()
+    load_dotenv(override=True)
 except Exception:
     pass
 
@@ -37,6 +37,7 @@ class Settings:
     openai_api_key: str | None = os.getenv("OPENAI_API_KEY") or None
     azure_openai_endpoint: str | None = os.getenv("AZURE_OPENAI_ENDPOINT") or None
     azure_openai_api_key: str | None = os.getenv("AZURE_OPENAI_API_KEY") or None
+    azure_openai_model: str = os.getenv("AZURE_OPENAI_MODEL", "Kimi-K2.6")
     openrouter_api_key: str | None = os.getenv("OPENROUTER_API_KEY") or None
 
 

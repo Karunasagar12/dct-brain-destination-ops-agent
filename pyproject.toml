@@ -12,7 +12,8 @@ dependencies = [
   "praw>=7.7.0",
   "google-api-python-client>=2.0.0",
   "apify-client>=1.8.0",
-  "openai>=1.0.0"
+  "openai>=1.0.0",
+  "azure-identity>=1.17.0"
 ]
 
 [tool.setuptools.packages.find]
