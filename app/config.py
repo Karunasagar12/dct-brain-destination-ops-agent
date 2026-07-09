@@ -33,6 +33,7 @@ class Settings:
     youtube_api_key: str | None = os.getenv("YOUTUBE_API_KEY") or None
     apify_token: str | None = os.getenv("APIFY_TOKEN") or None
     apify_actor_id: str | None = os.getenv("APIFY_ACTOR_ID") or None
+    apify_google_directions_actor_id: str | None = os.getenv("APIFY_GOOGLE_DIRECTIONS_ACTOR_ID") or "zen-studio/google-maps-directions-api"
     openweather_api_key: str | None = os.getenv("OPENWEATHER_API_KEY") or None
     openai_api_key: str | None = os.getenv("OPENAI_API_KEY") or None
     azure_openai_endpoint: str | None = os.getenv("AZURE_OPENAI_ENDPOINT") or None
